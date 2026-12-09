@@ -1,0 +1,16 @@
+from django.utils import timezone
+from rest_framework import serializers
+
+from .models import Patient
+
+
+class PatientSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Patient
+        fields = ['id', 'name', 'date_of_birth', 'phone_number', 'address', 'created_at']
+        read_only_fields = ['id', 'created_at']
+
+    def validate_date_of_birth(self, value):
+        if value and value > timezone.localdate():
+            raise serializers.ValidationError('Date of birth cannot be in the future.')
+        return value
